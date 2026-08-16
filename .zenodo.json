@@ -1,0 +1,23 @@
+{
+  "title": "SiC EV Electrothermal Digital Twin and Diagnostic FMANet",
+  "description": "Reproducibility package for physics-based electrothermal simulation and fault-mechanism-aware diagnosis of an 800-V SiC EV traction inverter.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "bsd-3-clause",
+  "creators": [
+    {
+      "name": "Özçelik, Salih Taha Alperen",
+      "orcid": "0000-0002-7929-7542",
+      "affiliation": "Bingöl University"
+    }
+  ],
+  "keywords": [
+    "electric vehicle",
+    "SiC inverter",
+    "electrothermal simulation",
+    "fault diagnosis",
+    "Simscape",
+    "FMANet"
+  ]
+}
+

@@ -1,0 +1,30 @@
+name: MATLAB checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2024b
+      - uses: matlab-actions/run-build@v3
+
+  model-smoke-windows:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2024b
+          products: >-
+            Simulink Simscape Simscape_Electrical Parallel_Computing_Toolbox
+      - uses: matlab-actions/run-command@v3
+        with:
+          command: startup; run_smoke

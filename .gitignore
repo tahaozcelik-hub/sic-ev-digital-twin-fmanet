@@ -1,0 +1,24 @@
+# Generated study outputs
+artifacts/
+dist/
+
+# MATLAB and Simulink caches
+slprj/
+sccprj/
+*.slxc
+*.autosave
+*.asv
+*.m~
+codegen/
+
+# Large research artifacts
+*.mat
+!data/calibration/paper_thermal_calibration.mat
+*_checkpoint.*
+*_failed_*.mat
+
+# Local environment
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

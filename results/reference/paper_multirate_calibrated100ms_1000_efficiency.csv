@@ -1,0 +1,2 @@
+parameters,model_file_MB,test_scenarios,cpu_ms_per_scenario,gpu_ms_per_scenario
+85428,0.993951797485352,152,0.991810855263158,2.10362269736842

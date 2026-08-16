@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "archive_name": "sicev_fmanet_reproduction_v1",
+  "release_tag": "v1.0.0",
+  "persistent_identifier": null,
+  "download_url": null,
+  "manifest": "data/release_manifest.csv",
+  "asset_count": 19,
+  "unpacked_bytes": 109689929,
+  "archive_bytes": 104128328,
+  "archive_sha256": "da963a9db10f869229b84124e7d4f7714858858fbf4588f614c0960ec6f682d6",
+  "data_license": "CC-BY-4.0",
+  "notes": "Set the DOI and download URL after depositing the release bundle."
+}

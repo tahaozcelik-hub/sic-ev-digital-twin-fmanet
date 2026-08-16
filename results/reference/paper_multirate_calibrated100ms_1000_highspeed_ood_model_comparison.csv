@@ -1,0 +1,5 @@
+method,accuracy,balanced_accuracy,macro_f1,std_accuracy
+Random chance,0.25,0.25,NaN,NaN
+Best classical (same split),0.506578947368421,0.506578947368421,0.389166666666667,NaN
+Multi-rate fusion (3-seed mean),0.635964912280702,0.635964912280702,0.599384919272987,0.0324531767257648
+Multi-rate fusion ensemble,0.657894736842105,0.657894736842105,0.621538937544595,NaN
