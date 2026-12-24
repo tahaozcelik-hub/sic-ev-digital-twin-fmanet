@@ -1,23 +1,31 @@
-# Generated study outputs
-artifacts/
-dist/
+# Large artifacts: attached to the GitHub release, not stored in Git
+data/ds/
+data/raw/
+results/*/
+!results/tables/
+!results/embedded/
+!results/validation/
+
+# Local toolchains, logs and build output
+tools/
+logs/
+scratch/
+embedded/build/
+__pycache__/
+*.pyc
 
 # MATLAB and Simulink caches
 slprj/
-sccprj/
 *.slxc
 *.autosave
 *.asv
-*.m~
-codegen/
 
-# Large research artifacts
-*.mat
-!data/calibration/paper_thermal_calibration.mat
-*_checkpoint.*
-*_failed_*.mat
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.synctex.gz
 
-# Local environment
 .DS_Store
 Thumbs.db
 .idea/

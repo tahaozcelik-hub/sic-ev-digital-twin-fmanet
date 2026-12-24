@@ -1,0 +1,24 @@
+{
+ "dev": {
+  "n_healthy": 250,
+  "n_aging": 250,
+  "n_aging_1or2_legs": 182,
+  "v_neg_V_healthy_median": 0.04407841874668722,
+  "v_neg_V_healthy_p95": 0.12400313643825495,
+  "v_neg_V_aging_1or2_median": 0.05463162605966994,
+  "auc_all": 0.543536,
+  "auc_1or2_legs": 0.5826153846153846,
+  "auc_1or2_legs_delta_ge_0p3": 0.6478974358974359
+ },
+ "blind": {
+  "n_healthy": 100,
+  "n_aging": 100,
+  "n_aging_1or2_legs": 82,
+  "v_neg_V_healthy_median": 0.04525776158011348,
+  "v_neg_V_healthy_p95": 0.14213134223662918,
+  "v_neg_V_aging_1or2_median": 0.06699102459673822,
+  "auc_all": 0.561,
+  "auc_1or2_legs": 0.5619512195121952,
+  "auc_1or2_legs_delta_ge_0p3": 0.6112121212121212
+ }
+}

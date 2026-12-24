@@ -1,0 +1,116 @@
+\documentclass[border=3pt]{standalone}
+\input{figstyle}
+% Diagnosis chain: mechanism-aware feature layer, fusion network (FMANet) and feature-only classifiers
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm,
+  main/.style={->, thick, draw=black!75, rounded corners=2pt},
+  cond/.style={->, thick, draw=orange!80!black, densely dashed, rounded corners=2pt},
+  mult/.style={draw, circle, inner sep=0.3pt, fill=white, thick, font=\scriptsize},
+  sgate/.style={draw=yellow!60!black, fill=yellow!25, rounded corners=1.2mm, font=\sffamily\bfseries\tiny, inner sep=2pt, align=center},
+  blk/.style={draw=#1!70!black, fill=#1!12, rounded corners=1.2mm, font=\sffamily\tiny, align=center, inner sep=2.5pt, thick},
+  chip/.style={draw=#1!80!black, fill=#1, text=white, rounded corners=1mm, font=\sffamily\bfseries\tiny, minimum width=1.55cm, minimum height=0.36cm, inner sep=1pt}]
+% ---- 3-D primitives
+\def\Prism#1#2#3#4#5#6#7#8#9{% x, y(centre), w, h, depth, colour, name, top text, bottom text
+  \colorlet{pc}{#6}
+  \draw[fill=pc, draw=black, semithick] (#1,#2-#4/2) rectangle ++(#3,#4);
+  \draw[fill=pc!80!black, draw=black, semithick] (#1,#2+#4/2) -- ++(#5,#5) -- ++(#3,0) -- ++(-#5,-#5) -- cycle;
+  \draw[fill=pc!60!black, draw=black, semithick] (#1+#3,#2-#4/2) -- ++(#5,#5) -- ++(0,#4) -- ++(-#5,-#5) -- cycle;
+  \coordinate (#7w) at (#1,#2); \coordinate (#7e) at (#1+#3+#5/2,#2);
+  \node[above, font=\sffamily\tiny, align=center, inner sep=1pt] at (#1+#3/2+#5/2,#2+#4/2+#5) {#8};
+  }
+\def\FC#1#2#3#4#5#6{% x, y(centre), h, colour, name, top text
+  \colorlet{fc}{#4}
+  \draw[fill=fc, draw=black, semithick] (#1-0.11,#2-#3/2) rectangle ++(0.22,#3);
+  \draw[fill=fc!60!black, draw=black, semithick] (#1+0.11,#2-#3/2) -- ++(0.11,0.11) -- ++(0,#3) -- ++(-0.11,-0.11) -- cycle;
+  \draw[fill=fc!80!black, draw=black, semithick] (#1-0.11,#2+#3/2) -- ++(0.11,0.11) -- ++(0.22,0) -- ++(-0.11,-0.11) -- cycle;
+  \foreach \q in {0.2,0.5,0.8} \filldraw[fill=white, draw=black, very thin] (#1,#2-#3/2+\q*#3) circle (0.035);
+  \coordinate (#5w) at (#1-0.11,#2); \coordinate (#5e) at (#1+0.2,#2);
+  \node[above, font=\sffamily\tiny, align=center, inner sep=1pt] at (#1+0.05,#2+#3/2+0.11) {#6};}
+\def\ye{5.05}\def\yt{3.25}\def\yp{1.55}
+% ---- frames
+\begin{scope}[on background layer]
+\draw[blue!55!black, densely dashed, thick, rounded corners=3mm, fill=blue!3] (2.3,2.42) -- (2.3,6.42) -- (14.2,6.42) -- (14.2,0.98) -- (7.95,0.98) -- (7.95,2.42) -- cycle;
+\draw[green!40!black, thick, rounded corners=2.5mm, fill=green!7] (-0.25,0.0) rectangle (7.7,2.22);
+\draw[teal!60!black, thick, rounded corners=2.5mm, fill=teal!6] (8.25,0.0) rectangle (14.2,0.82);
+\end{scope}
+\node[font=\sffamily\bfseries\scriptsize, text=blue!55!black, anchor=north west] at (2.4,6.4) {FMANet (fusion network)};
+\node[font=\sffamily\bfseries\scriptsize, text=green!35!black, anchor=north west] at (-0.18,2.2) {Mechanism-aware feature layer};
+% ---- input thumbnails
+\node[draw, fill=white, thick, minimum width=1.25cm, minimum height=0.75cm, inner sep=1pt] (te) at (1.0,\ye) {\tikz{\draw[pA, thick] plot[domain=0:1,samples=30] (\x,{0.25*sin(720*\x)}); \draw[pB, thick] plot[domain=0:1,samples=30] (\x,{0.25*sin(720*\x+120)}); \draw[pC, thick] plot[domain=0:1,samples=30] (\x,{0.25*sin(720*\x+240)});}};
+\node[above=0pt of te, font=\sffamily\bfseries\tiny, align=center] {Fast window\\[-1pt]{\mdseries 18 ms $\cdot$ 30 kHz}};
+\node[draw, fill=white, thick, minimum width=1.25cm, minimum height=0.75cm, inner sep=1pt] (tt) at (1.0,\yt) {\tikz{\draw[orange!90!black, thick] (0,0) to[out=5,in=185] (0.45,0.05) to[out=30,in=180] (1,0.38); \draw[cC, thick] (0,0.12) to[out=5,in=185] (0.45,0.17) to[out=40,in=180] (1,0.6);}};
+\node[above=0pt of tt, font=\sffamily\bfseries\tiny, align=center] {Slow window\\[-1pt]{\mdseries 10 s $\cdot$ 20 Hz}};
+% ---- electrical encoder
+\Prism{2.8}{\ye}{0.95}{0.22}{0.12}{blue!25}{e0}{$C_e{\times}540$}{}
+\Prism{4.2}{\ye}{0.8}{0.48}{0.16}{blue!35}{e1}{Conv k9\\32}{}
+\Prism{5.45}{\ye}{0.6}{0.72}{0.2}{blue!48}{e2}{Conv k7\\64}{}
+\Prism{6.5}{\ye}{0.36}{0.94}{0.22}{blue!62}{e3}{Conv k5\\96}{}
+\FC{7.75}{\ye}{0.85}{blue!45}{e4}{GAP\\FC 48}
+\draw[main] (te.east) -- (e0w); \draw[main] (e0e) -- (e1w); \draw[main] (e1e) -- (e2w); \draw[main] (e2e) -- (e3w); \draw[main] (e3e) -- (e4w);
+% ---- thermal encoder
+\Prism{2.8}{\yt}{0.95}{0.22}{0.12}{orange!30}{t0}{$C_t{\times}200$}{}
+\Prism{4.2}{\yt}{0.8}{0.42}{0.16}{orange!45}{t1}{Conv k11\\24}{}
+\Prism{5.45}{\yt}{0.6}{0.62}{0.2}{orange!62}{t2}{dilation 2\\48}{}
+\Prism{6.5}{\yt}{0.36}{0.8}{0.22}{orange!80}{t3}{dilation 4\\64}{}
+\FC{7.75}{\yt}{0.85}{orange!60}{t4}{GAP\\FC 48}
+\draw[main] (tt.east) -- (t0w); \draw[main] (t0e) -- (t1w); \draw[main] (t1e) -- (t2w); \draw[main] (t2e) -- (t3w); \draw[main] (t3e) -- (t4w);
+% ---- feature layer
+\node[blk=green, text width=1.32cm] (f1) at (0.75,1.02) {Datasheet\\loss model\\$\hat P(i,v_{dc},\vartheta)$};
+\node[blk=green, text width=1.38cm] (f2) at (2.72,1.02) {Nominal thermal\\observer\\$\hat\vartheta_\ell(t)$};
+\node[blk=green, text width=1.6cm] (f3) at (4.82,1.02) {Residuals, ratios:\\observer, $R_{on}$,\\current symmetry};
+\node[blk=green, text width=1.15cm] (f4) at (6.72,1.02) {Healthy-ref.\\scaling,\\asinh};
+\draw[main] (f1) -- (f2); \draw[main] (f2) -- (f3); \draw[main] (f3) -- (f4);
+\draw[main] (te.west) -- ++(-0.62,0) |- (f1.west);
+\draw[main] (tt.south) -- ++(0,-0.42) -| ($(f2.north)+(-0.4,0)$);
+\node[font=\sffamily\tiny, anchor=south west, inner sep=1pt, text=green!30!black] at (-0.15,0.06) {62 / 69 / 93 features in tiers M / E / S $\cdot$ measured signals and datasheet data only};
+% observer predictions to the slow window
+\draw[->, very thick, green!45!black] ($(f2.north)+(0.5,0)$) -- (3.22,\yt-0.13);
+\node[font=\sffamily\tiny, text=green!30!black, anchor=west, inner sep=1.5pt] at ($(f2.north)+(0.45,1.5)$) {};
+\node[font=\sffamily\tiny, text=green!30!black, anchor=west, inner sep=1.5pt] at (3.32,2.64) {observer predictions as additional channels};
+% feature encoder
+\FC{8.45}{\yp}{0.75}{green!55}{p1}{FC 96}
+\FC{9.15}{\yp}{0.55}{green!70}{p2}{FC 48}
+\coordinate (J) at (7.82,1.02);
+\draw[main, -] (f4.east) -- (J); \draw[main] (J) |- (p1w); \draw[main] (p1e) -- (p2w);
+% ---- gates
+\node[blk=orange, text width=3.0cm] (op) at (10.2,6.08) {Operating point $\mathbf o$ (speed, torque)};
+\foreach \n/\y in {e/\ye, t/\yt, p/\yp}{
+  \node[mult] (m\n) at (10.75,\y) {$\times$};
+  \node[sgate] (g\n) at (10.05,\y+0.55) {$\sigma$ gate $\mathbf g_\n$};
+  \draw[cond] (g\n.east) -| (m\n.north);}
+\draw[cond] (op.south -| ge) -- (ge.north); \draw[cond] (ge.south) -- (gt.north); \draw[cond] (gt.south) -- (gp.north);
+\draw[main] (e4e) -- (me); \draw[main] (t4e) -- (mt); \draw[main] (p2e) -- (mp);
+% ---- interactions
+\node[mult, fill=red!14] (iep) at (11.75,4.15) {$\odot$}; \node[mult, fill=red!14] (itp) at (11.75,2.4) {$\odot$};
+\coordinate (je) at (11.05,\ye); \coordinate (jt) at (11.05,\yt); \coordinate (jp) at (11.35,\yp);
+\draw[main] (je) |- (iep.west); \draw[main] (jt) |- (itp.west);
+\draw[main] (jp) -- (jp |- itp.south) ++(0,-0.3) -| (itp.south);
+\draw[main] (jp |- 0,2.1) -- (jp |- 0,3.72) -| (iep.south);
+\node[font=\sffamily\tiny, anchor=south west, inner sep=1pt] at ($(iep.north east)+(-0.05,0)$) {$\tilde{\mathbf e}{\odot}\tilde{\mathbf p}$};
+\node[font=\sffamily\tiny, anchor=south west, inner sep=1pt] at ($(itp.north east)+(-0.05,0)$) {$\tilde{\mathbf t}{\odot}\tilde{\mathbf p}$};
+% ---- concatenation and head
+\draw[fill=black!70, draw=black, semithick] (12.6,1.2) rectangle ++(0.24,4.3);
+\draw[fill=black!85, draw=black, semithick] (12.84,1.2) -- ++(0.12,0.12) -- ++(0,4.3) -- ++(-0.12,-0.12) -- cycle;
+\draw[fill=black!55, draw=black, semithick] (12.6,5.5) -- ++(0.12,0.12) -- ++(0.24,0) -- ++(-0.12,-0.12) -- cycle;
+\node[font=\sffamily\tiny, above, inner sep=1pt] at (12.78,5.63) {Concat 240};
+\draw[main] (me.east) -- (12.6,\ye); \draw[main] (iep.east) -- (12.6,4.15); \draw[main] (mt.east) -- (12.6,\yt); \draw[main] (itp.east) -- (12.6,2.4); \draw[main] (mp.east) -- (12.6,\yp);
+\FC{13.5}{3.3}{1.4}{red!50}{h1}{FC 64}
+\draw[main] (12.96,3.3) -- (h1w);
+\node[font=\sffamily\tiny, align=center, text=blue!45!black] at (13.55,1.75) {trained with\\modality\\masking};
+% ---- classes
+\node[chip=cH] (c1) at (16.35,4.15) {Healthy};
+\node[chip=cG] (c2) at (16.35,3.63) {Gate-open};
+\node[chip=cA] (c3) at (16.35,3.11) {$R_{on}$ aging};
+\node[chip=cC] (c4) at (16.35,2.59) {Cooling degr.};
+\node[draw=black!60, thick, rounded corners=1.5mm, fit=(c1)(c4), inner sep=3pt] (cls) {};
+\node[font=\sffamily\bfseries\tiny, above=0pt of cls] {Decision};
+\draw[main] (h1e) -- node[above, pos=0.42, font=\sffamily\tiny, inner sep=1.5pt] {softmax} (cls.west |- 0,3.3);
+% ---- feature-only classifiers
+\node[font=\sffamily\bfseries\tiny, text=teal!45!black, anchor=west, align=left, inner sep=1pt] at (8.35,0.41) {Feature-only\\classifiers};
+\node[blk=teal, text width=2.0cm] (xg) at (10.75,0.41) {\textbf{Boosted trees}\\400 rounds $\times$ 4 classes};
+\node[blk=orange, text width=1.95cm] (ru) at (13.05,0.41) {\textbf{Rule chain}\\99th-percentile thresholds};
+\draw[main, teal!60!black] (J) |- (8.25,0.41);
+\draw[main, teal!60!black] (14.2,0.41) -| (cls.south);
+\node[infobox, text width=2.75cm] at (16.05,5.75) {\textbf{Same encoders:} 10 fusion alternatives and 3 single-modality networks};
+\end{tikzpicture}
+\end{document}

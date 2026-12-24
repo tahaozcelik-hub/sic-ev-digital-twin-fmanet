@@ -1,0 +1,38 @@
+﻿INFO cpu_mhz=96 nfeat=93 nfast=540 nslow=200 tests=4 free_heap=83912 build=Dec 18 2026 16:20:56
+CHK test=0 scen=1043 label=0 feat_rel=6.2e-05 feat_scaled=0.000427 worst=20(0.999609/0.999609) vds_flag=0 rule=0/0 xgb=0 err=0.00144 fixed=0 err=2.96e-05
+TIME test=0 stage=vds_flag reps=200 us_mean=2151.6 us_min=2124
+TIME test=0 stage=features reps=20 us_mean=193404.0 us_min=193380
+TIME test=0 stage=scale reps=100 us_mean=5216.9 us_min=5188
+TIME test=0 stage=rules reps=500 us_mean=135.8 us_min=109
+TIME test=0 stage=trees reps=50 us_mean=11570.3 us_min=11547
+TIME test=0 stage=fmanet_fixed reps=3 us_mean=1778921.0 us_min=1778900
+TIME test=0 stage=fmanet_float reps=1 us_mean=44012279.0 us_min=44012279
+CHK test=0 float=0 err=3.15e-05
+CHK test=1 scen=1142 label=1 feat_rel=0.000314 feat_scaled=6.1e-05 worst=22(0.997156/0.997156) vds_flag=1 rule=1/1 xgb=1 err=1.12e-05 fixed=1 err=7.87e-06
+TIME test=1 stage=vds_flag reps=200 us_mean=2164.0 us_min=2139
+TIME test=1 stage=features reps=20 us_mean=207592.6 us_min=207568
+TIME test=1 stage=scale reps=100 us_mean=5926.7 us_min=5905
+TIME test=1 stage=rules reps=500 us_mean=78.6 us_min=59
+TIME test=1 stage=trees reps=50 us_mean=11013.0 us_min=10993
+TIME test=1 stage=fmanet_fixed reps=3 us_mean=1783152.3 us_min=1783114
+TIME test=1 stage=fmanet_float reps=1 us_mean=44517446.0 us_min=44517446
+CHK test=1 float=1 err=1e-05
+CHK test=2 scen=1242 label=2 feat_rel=1.53e-05 feat_scaled=0.000415 worst=22(1.00008/1.00008) vds_flag=0 rule=2/2 xgb=2 err=7.64e-05 fixed=2 err=2.43e-05
+TIME test=2 stage=vds_flag reps=200 us_mean=2192.9 us_min=2161
+TIME test=2 stage=features reps=20 us_mean=191114.2 us_min=191091
+TIME test=2 stage=scale reps=100 us_mean=5430.8 us_min=5405
+TIME test=2 stage=rules reps=500 us_mean=100.5 us_min=76
+TIME test=2 stage=trees reps=50 us_mean=11207.4 us_min=11181
+TIME test=2 stage=fmanet_fixed reps=3 us_mean=1784475.7 us_min=1784451
+TIME test=2 stage=fmanet_float reps=1 us_mean=43744866.0 us_min=43744866
+CHK test=2 float=2 err=2.24e-05
+CHK test=3 scen=1344 label=3 feat_rel=0.000342 feat_scaled=0.000375 worst=21(1.00025/1.00025) vds_flag=0 rule=0/0 xgb=3 err=0 fixed=3 err=2.86e-05
+TIME test=3 stage=vds_flag reps=200 us_mean=2151.7 us_min=2121
+TIME test=3 stage=features reps=20 us_mean=196745.4 us_min=196733
+TIME test=3 stage=scale reps=100 us_mean=5731.4 us_min=5707
+TIME test=3 stage=rules reps=500 us_mean=137.9 us_min=110
+TIME test=3 stage=trees reps=50 us_mean=11374.3 us_min=11345
+TIME test=3 stage=fmanet_fixed reps=3 us_mean=1782880.7 us_min=1782876
+TIME test=3 stage=fmanet_float reps=1 us_mean=44524464.0 us_min=44524464
+CHK test=3 float=3 err=2.77e-05
+DONE

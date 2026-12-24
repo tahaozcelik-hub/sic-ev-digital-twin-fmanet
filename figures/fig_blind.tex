@@ -1,0 +1,99 @@
+\documentclass[border=3pt]{standalone}
+\input{figstyle}
+\usepackage{pgfplotstable}
+% Blind-set results: all models and tiers, confusion matrices, component and feature-group controls
+% (data: figures/data/models.csv, confusion.csv, controls.csv, featgroups.csv from py/fig_data.py)
+\pgfplotstableread[col sep=comma]{data/confusion.csv}\cmtab
+\pgfplotstableread[col sep=comma]{data/featgroups.csv}\fgtab
+\begin{document}
+\begin{tikzpicture}
+% ================= (a) all models
+\begin{axis}[name=A, ax, width=4.0cm, height=5.75cm, xmin=42, xmax=97, ymin=0.3, ymax=20.7,
+  xtick={50,60,70,80,90}, xlabel={blind-set accuracy (\%)}, ytick={1,...,20}, y tick label style={font=\sffamily\tiny, inner sep=1pt},
+  yticklabels={Rule chain, $k$-NN, Logistic regr., SVM, Random forest, \textbf{Boosted trees}, Features only (MLP), Thermal only, Electrical only,
+    Cross-attention, Low-rank bilinear, MMTM, FiLM, GMU, Late fusion, Early fusion, Reference fusion, Concatenation, Concat.\ + op.\ point, \textbf{FMANet}},
+  ymajorgrids=false, clip=false]
+  \fill[cM!18] (axis cs:67.6,9.5) rectangle (axis cs:69.15,20.6);
+  \fill[cS!15] (axis cs:90.15,9.5) rectangle (axis cs:91.8,20.6);
+  \fill[cXG!10] (axis cs:42,5.5) rectangle (axis cs:97,6.5);
+  \draw[cBD, thin] (axis cs:42,9.5) -- (axis cs:97,9.5); \draw[cBD, thin] (axis cs:42,6.5) -- (axis cs:97,6.5);
+  \addplot[only marks, mark=square*, mark size=1.5pt, cM, error bars/.cd, x dir=both, x explicit, error bar style={thin}] table[x=M, y=row, x error=M_sd, col sep=comma] {data/models.csv};
+  \addplot[only marks, mark=diamond*, mark size=1.5pt, cE, error bars/.cd, x dir=both, x explicit, error bar style={thin}] table[x=E, y=row, x error=E_sd, col sep=comma] {data/models.csv};
+  \addplot[only marks, mark=*, mark size=1.5pt, cS, error bars/.cd, x dir=both, x explicit, error bar style={thin}] table[x=S, y=row, x error=S_sd, col sep=comma] {data/models.csv};
+  \node[font=\sffamily\bfseries\tiny, cXG, anchor=west, inner sep=1pt] at (axis cs:94.2,6) {93.1};
+  \node[font=\sffamily\bfseries\tiny, cXG, anchor=west, inner sep=1pt] at (axis cs:72.6,6) {71.2};
+  \node[font=\sffamily\tiny, cBD, rotate=-90, anchor=south, inner sep=2pt] at (axis cs:98.5,15) {fusion networks};
+  \node[font=\sffamily\tiny, cBD, rotate=-90, anchor=south, inner sep=2pt] at (axis cs:98.5,8) {single};
+  \node[font=\sffamily\tiny, cBD, rotate=-90, anchor=south, inner sep=2pt] at (axis cs:98.5,3.2) {features only};
+  \draw[cBD, thin] (axis cs:98.5,9.7) -- (axis cs:98.5,20.5); \draw[cBD, thin] (axis cs:98.5,6.7) -- (axis cs:98.5,9.3); \draw[cBD, thin] (axis cs:98.5,0.6) -- (axis cs:98.5,6.3);
+  \node[callout, text=cM!70!black, anchor=south] at (axis cs:62,20.75) {tiers M, E};
+  \node[callout, text=cS!85!black, anchor=south] at (axis cs:88,20.75) {tier S};
+  \node[callout, anchor=south, text width=1.25cm] at (axis cs:80.3,2.0) {on-state voltage sensing: $+23$ points};
+  \draw[->, red!75!black, very thick] (axis cs:72.5,1.6) -- (axis cs:88,1.6);
+\end{axis}
+\node[ptitle] at ($(A.north west)+(-2.45,0.38)$) {(a) All models, three sensor tiers};
+% ================= (b) confusion matrices
+\def\cs{0.5}
+\newcommand{\cmat}[3]{% first row in confusion.csv, position, title
+  \begin{scope}[shift={#2}]
+  \foreach \i in {0,...,3} \foreach \j in {0,...,3} {
+     \pgfmathtruncatemacro{\rw}{#1+4*\i+\j}
+     \pgfplotstablegetelem{\rw}{pct}\of\cmtab \edef\val{\pgfplotsretval}
+     \pgfmathtruncatemacro{\sh}{min(100,round(\val))}
+     \pgfmathtruncatemacro{\dk}{\sh>55}
+     \pgfmathtruncatemacro{\nz}{\sh>0}
+     \ifnum\i=\j \colorlet{cc}{teal!\sh!white}\else\colorlet{cc}{red!\sh!white}\fi
+     \fill[cc, draw=white, line width=0.6pt] (\j*\cs,-\i*\cs) rectangle ++(\cs,-\cs);
+     \ifnum\nz=1
+       \ifnum\dk=1 \node[font=\sffamily\bfseries\fontsize{4.6}{5}\selectfont, text=white, inner sep=0pt] at (\j*\cs+\cs/2,-\i*\cs-\cs/2) {\sh};
+       \else \node[font=\sffamily\bfseries\fontsize{4.6}{5}\selectfont, text=black, inner sep=0pt] at (\j*\cs+\cs/2,-\i*\cs-\cs/2) {\sh};\fi
+     \fi}
+  \draw[black, thick] (0,0) rectangle (4*\cs,-4*\cs);
+  \node[font=\sffamily\bfseries\tiny, anchor=south, inner sep=2.5pt] at (2*\cs,0) {#3};
+  \end{scope}}
+\coordinate (B) at ($(A.north east)+(1.5,-0.42)$);
+\coordinate (Cpos) at ($(B)+(7.1,0.42)$);
+\coordinate (Dpos) at ($(Cpos)+(0,-3.85)$);
+\cmat{0}{(B)}{FMANet, tier M}
+\cmat{16}{($(B)+(2.45,0)$)}{FMANet, tier S}
+\cmat{32}{($(B)+(0,-2.72)$)}{Boosted trees, tier M}
+\cmat{48}{($(B)+(2.45,-2.72)$)}{Boosted trees, tier S}
+\foreach \dy in {0,-2.72} \foreach \k/\t in {0/H,1/G,2/A,3/C} {
+  \node[font=\sffamily\tiny, anchor=east, inner sep=1.5pt] at ($(B)+(0,\dy-\k*\cs-\cs/2)$) {\t};}
+\foreach \dx in {0,2.45} \foreach \k/\t in {0/H,1/G,2/A,3/C} {
+  \node[font=\sffamily\tiny, anchor=north, inner sep=1.5pt] at ($(B)+(\dx+\k*\cs+\cs/2,-2.72-4*\cs)$) {\t};}
+\node[font=\sffamily\scriptsize, rotate=90] at ($(B)+(-0.42,-2.36)$) {true class};
+\node[font=\sffamily\scriptsize] at ($(B)+(2.22,-5.2)$) {predicted class (row \%)};
+% highlighted healthy--aging block in tier M
+\draw[red!80!black, very thick, densely dashed, rounded corners=1pt] ($(B)+(-0.03,0.03)$) rectangle ($(B)+(3*\cs+0.03,-3*\cs-0.03)$);
+\draw[red!80!black, very thick, densely dashed, rounded corners=1pt] ($(B)+(-0.03,-2.72+0.03)$) rectangle ($(B)+(3*\cs+0.03,-2.72-3*\cs-0.03)$);
+\node[ptitle] at ($(B)+(-0.55,0.8)$) {(b) Confusion matrices};
+% ================= (c) component controls
+\begin{axis}[name=C, ax, at={(Cpos)}, anchor=north west, width=2.7cm, height=2.35cm, xmin=-11.5, xmax=3.2, ymin=0.4, ymax=6.6,
+  xtick={-10,-5,0}, ytick={1,...,6}, y tick label style={font=\sffamily\tiny, inner sep=1pt},
+  yticklabels={No feature branch, No modality masking, Gates w/o op.\ point, Added $\mathbf e{\odot}\mathbf t$, No interactions, Random projections},
+  xlabel={accuracy change vs.\ FMANet (points)}, xlabel style={font=\sffamily\tiny}, ymajorgrids=false, clip=false]
+  \draw[black, thin] (axis cs:0,0.4) -- (axis cs:0,6.6);
+  \addplot[only marks, mark=square*, mark size=1.3pt, cM, error bars/.cd, x dir=both, x explicit, error bar style={thin}]
+     table[x=M, y expr=\thisrow{row}+0.17, x error minus expr=\thisrow{M}-\thisrow{M_lo}, x error plus expr=\thisrow{M_hi}-\thisrow{M}, col sep=comma] {data/controls.csv};
+  \addplot[only marks, mark=*, mark size=1.3pt, cS, error bars/.cd, x dir=both, x explicit, error bar style={thin}]
+     table[x=S, y expr=\thisrow{row}-0.17, x error minus expr=\thisrow{S}-\thisrow{S_lo}, x error plus expr=\thisrow{S_hi}-\thisrow{S}, col sep=comma] {data/controls.csv};
+  \node[callout, anchor=west, inner sep=0.5pt] at (axis cs:-11.4,1.52) {$-8.2$ (tier S)};
+\end{axis}
+\node[ptitle] at ($(C.north west)+(-2.42,0.38)$) {(c) Network components};
+% ================= (d) feature groups (boosted trees)
+\begin{axis}[name=D, ax, at={(Dpos)}, anchor=north west, width=2.7cm, height=1.9cm, xbar, bar width=3.2pt, xmin=-24, xmax=3.2, ymin=0.4, ymax=4.6,
+  xtick={-20,-10,0}, ytick={1,...,4}, y tick label style={font=\sffamily\tiny, inner sep=1pt},
+  yticklabels={Current symmetry, $R_{on}$ ratios, Observer residuals, All model-based},
+  xlabel={accuracy change vs.\ all features (points)}, xlabel style={font=\sffamily\tiny}, ymajorgrids=false, clip=false]
+  \draw[black, thin] (axis cs:0,0.4) -- (axis cs:0,4.6);
+  \addplot[fill=cM, draw=black, thin, bar shift=2.2pt] coordinates {(1.0,1) (-3.5,3) (-4.3,4)};
+  \addplot[fill=cS, draw=black, thin, bar shift=-2.2pt] coordinates {(-0.1,1) (-21.9,2) (-1.5,3) (-3.0,4)};
+  \node[callout, anchor=south west] at (axis cs:-23.5,2.25) {$-21.9$ (tier S)};
+\end{axis}
+\node[ptitle] at ($(D.north west)+(-2.42,0.3)$) {(d) Feature groups (trees)};
+% legend
+\node[draw=gray!60, fill=white, rounded corners=1pt, font=\sffamily\tiny, inner sep=2pt, anchor=north west] at ($(A.south west)+(-2.45,-0.95)$)
+  {\tikz{\fill[cM] (0,0) rectangle (0.12,0.12);} tier M (phase currents, dc link, NTCs) \quad \tikz{\node[diamond, fill=cE, inner sep=1.3pt] {};} tier E ($+$ battery current, coolant outlet) \quad \tikz{\fill[cS] (0,0) circle (0.065);} tier S ($+$ on-state voltages) \quad bars: std.\ over 5 seeds (a), 95\,\% intervals (c) \quad H healthy, G gate-open, A aging, C cooling};
+\end{tikzpicture}
+\end{document}

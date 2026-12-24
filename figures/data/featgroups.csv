@@ -1,0 +1,14 @@
+tier,variant,acc,recc,recr
+M,full,71.2,86.4,51.2
+M,no_observer,67.7,79.8,46.8
+M,no_model,66.9,79.4,49.2
+M,no_current,72.2,86.6,49.0
+M,no_current_vdsflag,72.2,86.6,49.0
+S,full,93.1,88.6,100.0
+S,no_observer,91.6,85.6,100.0
+S,no_model,90.1,80.0,100.0
+S,no_current,93.0,89.0,99.0
+S,no_ron,71.2,86.0,52.2
+S,no_ron_rel,90.5,89.2,92.8
+S,no_vdsflag,93.2,88.6,100.0
+S,no_current_vdsflag,93.3,89.0,99.0

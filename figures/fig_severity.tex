@@ -1,0 +1,51 @@
+\documentclass[border=3pt]{standalone}
+\input{figstyle}
+% Fault severity and detection latency (data: figures/data/severity_*.csv, latency.csv from py/fig_data.py)
+\begin{document}
+\begin{tikzpicture}
+\pgfplotsset{sev/.style={ax, width=3.25cm, height=3.0cm, ymin=0, ymax=106, ytick={0,25,50,75,100}, clip=false,
+   legend style={at={(0.99,0.03)}, anchor=south east}},
+  lFM/.style={cFM, ultra thick, mark=*, mark size=1.4pt}, lXG/.style={cXG, very thick, mark=square*, mark size=1.3pt},
+  lRU/.style={cRU, very thick, mark=triangle*, mark size=1.7pt}, lBD/.style={cBD, very thick, densely dashed}}
+\begin{groupplot}[group style={group size=4 by 1, horizontal sep=0.95cm}]
+\nextgroupplot[sev, xmin=0, xmax=52, xtick={0,10,20,30,40,50}, xlabel={$R_{on}$ increase (\%)}, ylabel={identified (\%)}]
+  \fill[red!8] (axis cs:0,0) rectangle (axis cs:5,106);
+  \draw[red!75!black, thick, densely dashed] (axis cs:5,0) -- (axis cs:5,106);
+  \addplot[lFM] table[x=x, y=S_fmanet, col sep=comma] {data/severity_aging.csv};
+  \addplot[lXG] table[x=x, y=S_xgb, col sep=comma] {data/severity_aging.csv};
+  \addplot[lRU] table[x=x, y=S_rules, col sep=comma] {data/severity_aging.csv};
+  \addplot[cFM!55, thick, densely dotted, mark=o, mark size=1.2pt, mark options={solid}] table[x=x, y=M_fmanet, col sep=comma] {data/severity_aging.csv};
+  \addplot[cXG!60, thick, densely dotted, mark=square, mark size=1.1pt, mark options={solid}] table[x=x, y=M_xgb, col sep=comma] {data/severity_aging.csv};
+  \node[callout, anchor=west] at (axis cs:6,12) {AQG 324\\limit: 5\,\%};
+  \node[font=\sffamily\bfseries\tiny, cS, anchor=west, inner sep=1pt] at (axis cs:24,91) {tier S};
+  \node[font=\sffamily\bfseries\tiny, cM, anchor=west, inner sep=1pt] at (axis cs:24,64) {tier M (dotted)};
+\nextgroupplot[sev, xmin=0, xmax=52, xtick={0,10,20,30,40,50}, xlabel={$R_{th,JF}$ increase (\%)}]
+  \fill[red!8] (axis cs:0,0) rectangle (axis cs:20,106);
+  \draw[red!75!black, thick, densely dashed] (axis cs:20,0) -- (axis cs:20,106);
+  \addplot[lFM] table[x=x, y=M_fmanet, col sep=comma] {data/severity_cooling.csv};
+  \addplot[lXG] table[x=x, y=M_xgb, col sep=comma] {data/severity_cooling.csv};
+  \addplot[lRU] table[x=x, y=M_rules, col sep=comma] {data/severity_cooling.csv};
+  \node[callout, anchor=north west] at (axis cs:21,28) {AQG 324\\limit: 20\,\%};
+\nextgroupplot[sev, xmode=log, xmin=0.2, xmax=10, xtick={0.25,0.5,1,2,5,8}, xticklabels={0.25,0.5,1,2,5,8}, minor tick style={draw=none}, xlabel={time after onset (ms)}, ylabel={detected (\%)}]
+  \addplot[name path=bd, lBD] table[x=delay, y=bound, col sep=comma] {data/latency.csv};
+  \path[name path=top] (axis cs:0.25,106) -- (axis cs:8,106);
+  \addplot[gray!18] fill between[of=bd and top];
+  \addplot[lFM] table[x=delay, y=M_fmanet, col sep=comma] {data/latency.csv};
+  \addplot[lXG] table[x=delay, y=M_xgb, col sep=comma] {data/latency.csv};
+  \addplot[lRU] table[x=delay, y=M_rules, col sep=comma] {data/latency.csv};
+  \node[font=\sffamily\tiny, cBD, anchor=north west, align=left, inner sep=1.5pt] at (axis cs:0.21,104) {no current through\\the faulted switch yet};
+\nextgroupplot[sev, xmode=log, xmin=0.2, xmax=10, xtick={0.25,0.5,1,2,5,8}, xticklabels={0.25,0.5,1,2,5,8}, minor tick style={draw=none}, xlabel={time after onset (ms)}]
+  \addplot[lBD] table[x=delay, y=bound, col sep=comma] {data/latency.csv};
+  \addplot[lFM] table[x=delay, y=S_fmanet, col sep=comma] {data/latency.csv};
+  \addplot[lXG] table[x=delay, y=S_xgb, col sep=comma] {data/latency.csv};
+  \addplot[lRU] table[x=delay, y=S_flag, col sep=comma] {data/latency.csv};
+  \node[callout, anchor=north west] (cl) at (axis cs:0.6,52) {$v_{DS,on}$ threshold:\\96\,\% within 0.25 ms};
+  \draw[->, red!75!black, thick] (cl.north west) -- (axis cs:0.27,93);
+\end{groupplot}
+\foreach \c/\t in {1/{(a) Aging severity}, 2/{(b) Cooling severity, tier M}, 3/{(c) Gate-open latency, tier M}, 4/{(d) Gate-open latency, tier S}}
+  \node[ptitle] at ($(group c\c r1.north west)+(-0.55,0.2)$) {\t};
+\node[draw=gray!60, fill=white, rounded corners=1pt, font=\sffamily\tiny, inner sep=2pt, anchor=north] at ($(group c2r1.south east)+(0.45,-0.85)$)
+  {\tikz{\draw[cFM, ultra thick] (0,0) -- (0.44,0); \fill[cFM] (0.22,0) circle (1.4pt);} FMANet \quad \tikz{\draw[cXG, very thick] (0,0) -- (0.44,0); \fill[cXG] (0.17,-0.05) rectangle (0.27,0.05);} boosted trees \quad
+   \tikz{\draw[cRU, very thick] (0,0) -- (0.44,0); \fill[cRU] (0.16,-0.05) -- (0.28,-0.05) -- (0.22,0.07) -- cycle;} rule chain; $v_{DS,on}$ threshold in (d) \quad \tikz{\draw[cBD, very thick, densely dashed] (0,0) -- (0.44,0);} physical bound of tier M (fault not yet observable in the phase currents)};
+\end{tikzpicture}
+\end{document}

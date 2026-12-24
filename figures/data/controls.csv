@@ -1,0 +1,7 @@
+row,model,M,M_lo,M_hi,S,S_lo,S_hi
+6,fmanet_random_proj,-0.45,-1.8,0.9,0.45,-0.3,1.2
+5,fmanet_no_inter,0.35,-1.45,2.15,-0.6,-1.4,0.15
+4,fmanet_plus_et,0.15,-1.35,1.65,-0.25,-1.15,0.6
+3,fmanet_zero_cond,-0.7,-2.2,0.8,-0.35,-1.05,0.3
+2,fmanet_no_mask,-0.2,-1.75,1.35,-0.2,-1.3,0.9
+1,fmanet_no_physics,-1.5,-3.75,0.7,-8.15,-10.65,-5.8

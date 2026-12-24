@@ -1,0 +1,5 @@
+,healthy,gate_open,rds_aging,cooling_degradation
+healthy,234,0,229,37
+gate_open,0,500,0,0
+rds_aging,227,0,264,9
+cooling_degradation,34,0,37,429

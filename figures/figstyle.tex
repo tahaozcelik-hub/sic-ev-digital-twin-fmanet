@@ -1,0 +1,28 @@
+% Common style of the result figures (sans-serif, saturated colours, bold panel titles)
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds, shapes.geometric, patterns}
+\pgfplotsset{compat=1.17}
+\definecolor{cFM}{RGB}{24,84,172}   % FMANet / fusion networks
+\definecolor{cXG}{RGB}{0,128,106}   % boosted trees
+\definecolor{cRU}{RGB}{214,96,18}   % rule chain
+\definecolor{cBD}{RGB}{85,85,85}    % bounds, references
+\definecolor{cH}{RGB}{0,120,110}    % healthy
+\definecolor{cG}{RGB}{196,30,46}    % gate-open
+\definecolor{cA}{RGB}{226,132,0}    % on-resistance aging
+\definecolor{cC}{RGB}{118,42,138}   % cooling degradation
+\definecolor{cM}{RGB}{66,110,184}   % tier M
+\definecolor{cE}{RGB}{128,128,128}  % tier E
+\definecolor{cS}{RGB}{200,40,52}    % tier S
+\definecolor{pA}{RGB}{31,119,180}\definecolor{pB}{RGB}{214,39,40}\definecolor{pC}{RGB}{44,160,44}
+\tikzset{font=\sffamily, >=Latex,
+  ptitle/.style={font=\sffamily\bfseries\footnotesize, anchor=south west, inner sep=0pt},
+  callout/.style={font=\sffamily\bfseries\tiny, text=red!75!black, align=center, inner sep=1pt},
+  infobox/.style={draw=orange!80!black, thick, fill=orange!6, rounded corners=2mm, inner sep=4pt, align=center, font=\sffamily\scriptsize}}
+\pgfplotsset{
+  base/.style={tick label style={font=\sffamily\tiny}, label style={font=\sffamily\scriptsize}, title style={font=\sffamily\bfseries\scriptsize},
+    grid=major, grid style={dashed, gray!30}, axis line style={thick}, tick style={thin, black}, scale only axis,
+    legend style={font=\sffamily\tiny, draw=gray!60, fill=white, fill opacity=0.9, text opacity=1, inner sep=1pt, row sep=-2pt}, legend cell align=left},
+  ax/.style={base, axis x line=bottom, axis y line=left}}

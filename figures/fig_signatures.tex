@@ -1,0 +1,64 @@
+\documentclass[border=3pt]{standalone}
+\input{figstyle}
+\input{data/sig_macros}
+% Mechanism signatures: one development scenario per class at a similar operating point (make_signatures.py)
+\begin{document}
+\begin{tikzpicture}
+\def\W{3.12cm}\def\Hh{1.3cm}
+\pgfplotsset{sig/.style={ax, width=\W, height=\Hh, xticklabel style={font=\sffamily\tiny}, yticklabel style={font=\sffamily\tiny}, grid=none, ymajorgrids, clip=true},
+  cur/.style={sig, xmin=0, xmax=18, ymin=-260, ymax=260, ytick={-200,0,200}, xtick={0,6,12,18}},
+  vds/.style={sig, xmin=-240, xmax=240, ymin=-0.85, ymax=0.85, ytick={-0.5,0,0.5}, xtick={-200,0,200}},
+  vdsg/.style={vds, ymin=-4.2, ymax=1.4, ytick={-3,-1.5,0,1}},
+  ntc/.style={sig, xmin=-10, xmax=0, ymin=0, ymax=15, ytick={0,5,10,15}, xtick={-10,-5,0}},
+  bar/.style={sig, ybar, bar width=7pt, xmin=0.4, xmax=3.6, ymin=-2.5, ymax=13, ytick={0,5,10}, xtick={1,2,3},
+     xticklabels={ripple, $R_{on}$, observer}, xticklabel style={font=\sffamily\tiny, yshift=1pt}, clip=false, extra y ticks={0}, extra y tick style={grid=major, grid style={black, thin}}}}
+\newcommand{\currents}[1]{\addplot[pA, thick] table[x=t, y=ia, col sep=comma] {data/sig_#1_fast.csv}; \addplot[pB, thick] table[x=t, y=ib, col sep=comma] {data/sig_#1_fast.csv}; \addplot[pC, thick] table[x=t, y=ic, col sep=comma] {data/sig_#1_fast.csv};}
+\newcommand{\vdspts}[2]{\addplot[only marks, mark=*, mark size=0.45pt, #2, restrict y to domain=-5:3.4] table[x=i, y=v, col sep=comma] {data/sig_#1_vds.csv};}
+\newcommand{\ntcs}[1]{\addplot[pA, very thick] table[x=t, y=riseA, col sep=comma] {data/sig_#1_slow.csv}; \addplot[pC, very thick] table[x=t, y=riseC, col sep=comma] {data/sig_#1_slow.csv};
+  \addplot[pA, densely dashed] table[x=t, y=predA, col sep=comma] {data/sig_#1_slow.csv}; \addplot[pC, densely dashed] table[x=t, y=predC, col sep=comma] {data/sig_#1_slow.csv};}
+\newcommand{\bars}[3]{\addplot[fill=cG, draw=black, thin] coordinates {(1,{min(#1,12)})}; \addplot[fill=cA, draw=black, thin, bar shift=0pt] coordinates {(2,{min(#2,12)})}; \addplot[fill=cC, draw=black, thin, bar shift=0pt] coordinates {(3,{min(#3,12)})};}
+\begin{groupplot}[group style={group size=4 by 4, horizontal sep=1.22cm, vertical sep=0.28cm, xticklabels at=edge bottom}]
+% ---------------- healthy
+\nextgroupplot[cur] \currents{H}
+\nextgroupplot[vds] \vdspts{H}{cH} \addplot[black, densely dashed, domain=-240:240, samples=2] {\sigHbase*x/1000};
+\nextgroupplot[ntc] \ntcs{H}
+\nextgroupplot[bar, xticklabels={,,}] \bars{\sigHzrip}{\sigHzron}{\sigHzobs}
+% ---------------- gate-open
+\nextgroupplot[cur, axis background/.style={fill=cG!7}] \currents{G} \draw[densely dashed, cBD] (axis cs:\sigGonset,-260) -- (axis cs:\sigGonset,260);
+  \node[font=\sffamily\tiny, cBD, anchor=north west, inner sep=1pt] at (axis cs:\sigGonset,260) {onset};
+\nextgroupplot[vdsg, axis background/.style={fill=cG!7}] \vdspts{G}{cG}
+  \node[callout, anchor=south east] at (axis cs:235,-2.6) {body-diode conduction\\while commanded on};
+\nextgroupplot[ntc] \ntcs{G}
+\nextgroupplot[bar, xticklabels={,,}] \bars{\sigGzrip}{\sigGzron}{\sigGzobs}
+  \node[font=\sffamily\bfseries\tiny, cG, anchor=west, inner sep=1pt] at (axis cs:1.22,10.6) {62};
+  \node[font=\sffamily\bfseries\tiny, cA, anchor=west, inner sep=1pt] at (axis cs:2.22,10.6) {317};
+% ---------------- aging
+\nextgroupplot[cur] \currents{A}
+\nextgroupplot[vds, axis background/.style={fill=cA!9}] \vdspts{A}{cA} \addplot[black, densely dashed, domain=-240:240, samples=2] {\sigAbase*x/1000};
+  \node[callout, anchor=north west] at (axis cs:-235,0.84) {slope $+31\%$\\over baseline};
+\nextgroupplot[ntc] \ntcs{A}
+\nextgroupplot[bar, xticklabels={,,}] \bars{\sigAzrip}{\sigAzron}{\sigAzobs}
+  \node[font=\sffamily\bfseries\tiny, cA, anchor=west, inner sep=1pt] at (axis cs:2.22,10.6) {22};
+% ---------------- cooling
+\nextgroupplot[cur, xlabel={time (ms)}] \currents{C}
+\nextgroupplot[vds, xlabel={switch current (A)}] \vdspts{C}{cC} \addplot[black, densely dashed, domain=-240:240, samples=2] {\sigCbase*x/1000};
+\nextgroupplot[ntc, xlabel={time (s)}, axis background/.style={fill=cC!7}] \ntcs{C}
+  \node[callout, anchor=north west] at (axis cs:-9.8,14.8) {measured above\\observer};
+\nextgroupplot[bar, xlabel={feature}] \bars{\sigCzrip}{\sigCzron}{\sigCzobs}
+\end{groupplot}
+% column titles
+\foreach \c/\t in {1/{1. Phase currents (A)}, 2/{2. On-state voltage (V)}, 3/{3. NTC rise over inlet (K)}, 4/{4. Scaled features (healthy $\sigma$)}}
+  \node[font=\sffamily\bfseries\scriptsize, text=blue!75!black, anchor=south] at ($(group c\c r1.north)+(0,0.08)$) {\t};
+% row labels
+\foreach \r/\t/\col in {1/HEALTHY/cH, 2/{GATE-OPEN}/cG, 3/AGING/cA, 4/COOLING/cC}
+  \node[font=\sffamily\bfseries\scriptsize, rotate=90, text=white, fill=\col, rounded corners=1.5pt, minimum width=\Hh, inner sep=2pt] at ($(group c1r\r.west)+(-0.95,0)$) {\t};
+% legend lines
+\node[font=\sffamily\tiny, anchor=north east, inner sep=1pt] at ($(group c1r1.north east)+(0,0.02)$) {\textcolor{pA}{$i_a$}\ \textcolor{pB}{$i_b$}\ \textcolor{pC}{$i_c$}};
+\node[font=\sffamily\tiny, anchor=south east, inner sep=1pt, align=right] at ($(group c2r1.south east)+(-0.02,0.05)$) {dashed: end-of-line\\baseline $R_{on}$};
+\node[font=\sffamily\tiny, anchor=north west, inner sep=1pt, align=left] at ($(group c3r1.north west)+(0.05,0.02)$) {\textcolor{pA}{leg A}, \textcolor{pC}{leg C}; dashed: observer};
+% indistinguishable currents
+\draw[red!75!black, densely dashed, thick] ($(group c1r1.east)+(0.1,0)$) -- ++(0.2,0) |- ($(group c1r4.east)+(0.1,0)$);
+\draw[red!75!black, densely dashed, thick] ($(group c1r3.east)+(0.1,0)$) -- ++(0.2,0);
+\node[callout, rotate=90, fill=white, inner sep=1.5pt] at ($(group c1r3.east)!0.5!(group c1r4.east)+(0.3,0)$) {identical};
+\end{tikzpicture}
+\end{document}

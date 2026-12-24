@@ -1,0 +1,98 @@
+\documentclass[border=4pt]{standalone}
+\usepackage[siunitx, RPvoltages]{circuitikz}
+\usepackage{amsmath}
+\pdfmapfile{+cm-super-ts1.map}  % vector outlines for the text-companion glyphs (micro, degree); no visual change
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds}
+% Fig. 1: benchmark (electrical, thermal, sensor and fault layers)
+\begin{document}
+\begin{tikzpicture}[
+    font=\footnotesize,
+    block/.style={draw, fill=white, rectangle, minimum height=2.4em, minimum width=4em, align=center},
+    sens/.style={draw, fill=green!8, rounded corners=2pt, align=left, inner sep=3pt, font=\scriptsize},
+    flt/.style={draw=red!70!black, fill=red!6, rounded corners=2pt, align=center, inner sep=2.5pt, font=\scriptsize, text=red!60!black},
+    arrow/.style={-Latex, thick},
+    sig/.style={-Latex, dashed, thick, blue!70!black},
+    heat/.style={-Latex, dashed, thick, orange!85!black},
+    layer/.style={draw=#1, dashed, rounded corners=3pt, fill=#1!4, inner sep=6pt},
+    layer/.default=gray]
+
+% ---------------- electrical layer ----------------
+\draw (0,0) to[battery1, l_=$V_b$] (0,2.4) to[R, l=$R_b$] (0,4.8) -- (1.8,4.8);
+\draw (1.8,4.8) to[short, *-] (3.4,4.8) to[short, -*] (5.6,4.8) -- (7.8,4.8);
+\draw (0,0) -- (1.8,0) to[short, *-] (3.4,0) to[short, -*] (5.6,0) -- (7.8,0);
+\draw (1.8,4.8) to[C, l_=$C_{dc}$] (1.8,0);
+\foreach \x/\u/\l/\ph in {3.4/Au/Al/A, 5.6/Bu/Bl/B, 7.8/Cu/Cl/C}{
+  \node[nigfete, bodydiode, scale=0.85] (U\ph) at (\x,3.6) {};
+  \node[nigfete, bodydiode, scale=0.85] (L\ph) at (\x,1.2) {};
+  \node[font=\scriptsize] at (\x+0.75,3.6) {\u};
+  \node[font=\scriptsize] at (\x+0.75,1.2) {\l};
+  \draw (\x,4.8) -- (U\ph.D); \draw (U\ph.S) -- (\x,2.4) -- (L\ph.D); \draw (L\ph.S) -- (\x,0);
+  \fill (\x,2.4) circle (1.5pt);
+}
+\fill (3.4,4.8) circle (1.5pt);
+\node[draw, circle, minimum size=1.5cm, fill=blue!5] (pmsm) at (10.6,2.4) {PMSM};
+\draw (3.4,2.4) -- (4.3,2.4) |- ($(pmsm.west)+(0,0.35)$);
+\draw (5.6,2.4) -- (6.5,2.4) |- (pmsm.west);
+\draw (7.8,2.4) -- (8.7,2.4) |- ($(pmsm.west)+(0,-0.35)$);
+\draw[double, thick, -Latex] (pmsm.east) -- (12.5,2.4);
+\node[font=\scriptsize, align=center] at (11.9,1.55) {load: speed,\\ torque ($\pm$)};
+\node[flt] (fr) at (10.2,4.75) {Fault 2: $R_{DS(on)}\times(1+\delta)$ per leg};
+\draw[red!70!black, -Latex] (fr.south west) -- (8.5,3.95);
+\begin{scope}[on background layer]
+  \node[layer=gray, fit={(-0.9,-0.4) (13.0,5.3)}] (elec) {};
+\end{scope}
+\node[anchor=south west, font=\scriptsize\bfseries] at (elec.north west) {Electrical layer: battery, SiC B6 inverter (FS03MR12A6MA1B data), PMSM};
+
+% ---------------- control layer ----------------
+\node[block] (foc) at (3.2,8.1) {Speed and current\\ control (FOC)\\ double update, $2f_{sw}$};
+\node[block] (pwm) at (6.9,8.1) {SVPWM, 15 kHz\\ dead time \SI{1}{\micro\second}};
+\node[block] (sup) at (10.3,8.1) {Gate supervisor\\ trip at \SI{175}{\celsius}};
+\draw[arrow] (foc) -- (pwm); \draw[arrow] (pwm) -- (sup);
+\draw[sig] (sup.south) -- (10.3,6.45) -- (8.6,6.45) -- (8.6,5.45);
+\node[font=\scriptsize, text=blue!70!black, anchor=east] at (8.5,6.45) {gate signals $g_1\ldots g_6$};
+\draw[sig] (pmsm.north) -- (10.6,3.7) -- (12.85,3.7) -- (12.85,5.85) -- (13.3,5.85) -- (13.3,9.35) -- (3.2,9.35) -- (foc.north);
+\node[font=\scriptsize, text=blue!70!black, anchor=south] at (8.2,9.35) {$i_{abc}$, $v_{dc}$, rotor angle (sampled at the carrier extrema)};
+\begin{scope}[on background layer]
+  \node[layer=blue, fit={(1.2,7.25) (13.5,9.75)}] (ctrl) {};
+\end{scope}
+\node[anchor=south west, font=\scriptsize\bfseries, text=blue!60!black] at (ctrl.north west) {Control layer};
+\node[flt, anchor=west] (fg) at (10.8,6.45) {Fault 1: gate blocked\\ (onset, intermittence)};
+\draw[red!70!black, -Latex] (fg.west) -- (10.35,6.45);
+
+% ---------------- thermal layer ----------------
+\begin{scope}[shift={(0.6,-4.6)}]
+  \node[draw, circle, inner sep=1pt, fill=orange!15] (p) at (0,1.2) {$p_k$};
+  \draw (p) -- (0.9,1.2);
+  \draw (0.9,1.2) to[R, l=$R_1$] (2.6,1.2) to[R, l=$R_2$] (4.3,1.2) to[R, l=$R_3(Q)$] (6.0,1.2) to[R, l=$R_4(Q)$] (7.7,1.2) node[right, font=\scriptsize] {$T_{f,\ell}$};
+  \foreach \x/\n in {0.9/1, 2.6/2, 4.3/3, 6.0/4}{
+    \draw (\x,1.2) to[C, *-, l_=$C_{\n}$] (\x,0) node[ground, scale=0.7] {};
+  }
+  \node[font=\scriptsize, align=center] at (3.9,-0.85) {one Cauer ladder per switch position ($k=1\ldots6$),\\ equivalent to the datasheet $Z_{thJF}$};
+  \node[sens] (ntc) at (4.3,2.35) {NTC$_\ell$: node 3, leg mean, lag \SI{0.5}{\second}};
+  \draw[sig] (4.3,1.2) -- (ntc.south);
+  \node[block, fill=cyan!8, minimum width=1.2cm] (ca) at (9.6,1.2) {leg A};
+  \node[block, fill=cyan!8, minimum width=1.2cm] (cb) at (11.2,1.2) {leg B};
+  \node[block, fill=cyan!8, minimum width=1.2cm] (cc) at (12.8,1.2) {leg C};
+  \draw[arrow, cyan!60!black] (8.6,0.2) -- (9.6,0.2) -- (ca.south);
+  \node[font=\scriptsize, anchor=north] at (9.0,0.15) {$T_{in}$, $Q$};
+  \draw[arrow, cyan!60!black] (ca) -- (cb); \draw[arrow, cyan!60!black] (cb) -- (cc);
+  \draw[arrow, cyan!60!black] (cc.south) -- (12.8,0.2) -- (13.7,0.2) node[right, font=\scriptsize, text=black] {$T_{out}$};
+  \node[font=\scriptsize, align=center] at (11.2,2.2) {series coolant path:\\ $T_{f,\ell}=T_{in}+\sum_{m<\ell}P_m/(\rho c_pQ)$};
+  \node[flt] (fc) at (11.2,-0.9) {Fault 3: flow $Q$ reduced, 10 $\rightarrow$ 0.8--5 dm$^3$/min};
+  \draw[red!70!black, -Latex] (fc.north) -- (11.2,0.15);
+\end{scope}
+\begin{scope}[on background layer]
+  \node[layer=orange, fit={(-0.9,-6.1) (15.3,-1.75)}] (therm) {};
+\end{scope}
+\node[anchor=south east, font=\scriptsize\bfseries, text=orange!70!black] at (therm.north east) {Thermal layer: six junctions, flow-dependent heat path, coolant coupling};
+\draw[heat] (0.6,-0.45) -- (p.north);
+\draw[heat] (1.5,-3.4) -- (1.5,-0.45);
+\node[font=\scriptsize, text=orange!70!black, anchor=west, align=left] at (1.65,-1.05) {$\downarrow$ losses $p_k=p_{c,k}+p_{sw,k}+p_{d,k}$\quad $\uparrow$ junction temperature $T_{j,k}$ into the loss tables};
+
+% ---------------- sensor tiers ----------------
+\node[sens, anchor=north west] (tm) at (13.75,5.0) {\textbf{Tier M} (production)\\ $i_{abc}$, $v_{dc}$, $v^*_{abc}$\\ speed, torque cmd.\\ 3 NTC, $T_{in}$};
+\node[sens, anchor=north west, fill=yellow!10] (te) at (13.75,3.05) {\textbf{Tier E} = M +\\ battery current,\\ $T_{out}$};
+\node[sens, anchor=north west, fill=purple!8] (ts) at (13.75,1.5) {\textbf{Tier S} = E +\\ $v_{DS,on}$ of the\\ six switches};
+\node[anchor=south west, font=\scriptsize\bfseries, text=green!40!black] at (13.75,5.05) {Sensor layer};
+\end{tikzpicture}
+\end{document}

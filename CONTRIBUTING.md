@@ -1,13 +1,11 @@
 # Contributing
 
-Keep scientific changes reviewable and traceable. Add or modify scenario
-distributions through a new manifest version; do not edit a frozen ledger in
-place. Never use blind labels for model selection. New model claims should
-include fixed seeds, per-class metrics, calibration metrics, and an isolated
-run folder.
+Keep scientific changes reviewable and traceable. Scenario sets are frozen: add new sets at
+the end of `src/v3_make_manifest.m` so that the identifiers of existing scenarios never
+change, and do not edit `data/manifest_v3.csv` by hand. Never use blind-set labels for model
+selection. New model claims should include five seeds, per-class metrics and the paired
+comparison with the existing models on the blind set.
 
-Before opening a pull request, run `buildtool test`. Changes to the Simscape
-model or generator should also pass `run_smoke`. Do not commit MAT datasets,
-trained networks, checkpoints, generated figures, `slprj`, or simulation
-caches. Use short English comments that explain physical or methodological
-decisions rather than restating code.
+After a change, `python py/make_all.py` must run without a failed step and without a failed
+"text check". Do not commit data sets, trained models, MATLAB caches or build output (see
+`.gitignore`).

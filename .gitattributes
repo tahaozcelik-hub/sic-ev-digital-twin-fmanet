@@ -1,14 +1,13 @@
 * text=auto
 *.m text eol=lf
+*.py text eol=lf
 *.md text eol=lf
 *.csv text eol=lf
 *.json text eol=lf
-*.yml text eol=lf
-*.yaml text eol=lf
 *.tex text eol=lf
+*.sh text eol=lf
+*.c text eol=lf
+*.h text eol=lf
 *.slx binary
 *.mat binary
 *.pdf binary
-
-# Preserve the frozen v1 experiment provenance byte-for-byte.
-archive/reported_pipeline_v1/*.m whitespace=-blank-at-eol,-blank-at-eof

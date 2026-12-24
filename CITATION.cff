@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software or dataset, cite the archived release and the associated article."
-title: "SiC EV Electrothermal Digital Twin and Diagnostic FMANet"
+title: "SiC EV Traction-Inverter Electrothermal Simulation Benchmark and Mechanism-Aware Diagnosis"
 type: software
-version: 1.0.0
-date-released: 2026-08-16
+version: 3.0.0
+date-released: 2026-12-24
 authors:
   - family-names: "Özçelik"
     given-names: "Salih Taha Alperen"
@@ -17,6 +17,5 @@ keywords:
   - SiC inverter
   - electrothermal simulation
   - fault diagnosis
+  - condition monitoring
   - Simscape
-  - FMANet
-
